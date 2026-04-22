@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Master Panel | Alianza Médica</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="./CSS/style.css">
+</head>
+<body>
+
+<div id="login-screen">
+    <div class="login-card">
+        <div class="login-logo" aria-hidden="true">🏥</div>
+        <h3>Alianza Médica</h3>
+        <p class="subtitle">Panel de Control — Acceso Autorizado</p>
+        <form id="login-form" novalidate>
+            <div class="form-floating mb-3">
+                <input type="text" id="user" class="form-control" placeholder="Usuario" name="username" autocomplete="username" required>
+                <label for="user"><i class="bi bi-person me-1"></i>Usuario</label>
+            </div>
+            <div class="form-floating mb-3">
+                <input type="password" id="pass" class="form-control" placeholder="Contraseña" name="password" autocomplete="current-password" required>
+                <label for="pass"><i class="bi bi-lock me-1"></i>Contraseña</label>
+            </div>
+            <div id="login-error" class="alert alert-danger py-2 mb-3" style="display:none" role="alert"></div>
+            <button type="submit" class="btn btn-login btn-primary w-100 text-white fw-bold">
+                <i class="bi bi-box-arrow-in-right me-2"></i>INGRESAR
+            </button>
+        </form>
+    </div>
+</div>
+
+<div id="app" style="display:none">
+    <div id="sidebar-overlay"></div>
+    
+    <nav id="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-icon">🏥</div>
+            <div class="sidebar-brand-text">CEO CONTROL<small class="d-block">Alianza Médica</small></div>
+            <button id="closeSidebarBtn" class="btn-close-sidebar" aria-label="Cerrar menú">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <hr class="sidebar-divider">
+        <div class="d-flex flex-column gap-1 px-2">
+            <p class="nav-label">General</p>
+            <button class="nav-btn active" data-section="ops"><i class="bi bi-clipboard-check"></i> Operación</button>
+            <button class="nav-btn" data-section="pac"><i class="bi bi-people"></i> Pacientes</button>
+            
+            <p class="nav-label mt-2" id="lbl-admin" style="display:none">Administración</p>
+            <button id="btn-finanzas" class="nav-btn d-none" data-section="fin"><i class="bi bi-cash-stack"></i> Finanzas</button>
+            <button id="btn-usuarios" class="nav-btn d-none" data-section="usr"><i class="bi bi-person-badge"></i> Usuarios</button>
+            <button id="btn-reportes" class="nav-btn d-none" data-section="rep"><i class="bi bi-bar-chart-line"></i> Reportes</button>
+            <button id="btn-logs" class="nav-btn d-none" data-section="log"><i class="bi bi-journal-text"></i> Auditoría</button>
+            <button id="btn-config" class="nav-btn d-none" data-section="cfg"><i class="bi bi-gear"></i> Configuración</button>
+        </div>
+        <div class="sidebar-logout px-2">
+            <hr class="sidebar-divider">
+            <button class="btn-logout w-100 text-start" id="logoutBtn"><i class="bi bi-box-arrow-right"></i> Cerrar Sesión</button>
+        </div>
+    </nav>
+
+    <div id="main-wrapper">
+        <header id="topbar">
+            <button id="mobile-menu-btn" class="btn btn-link p-0 text-white"><i class="bi bi-list"></i></button>
+            <span class="topbar-title">CEO Control</span>
+            <span id="user-badge-mobile"></span>
+        </header>
+
+        <main class="container-fluid p-4">
+            <div class="page-header d-flex justify-content-between align-items-center mb-4">
+                <h2 id="section-title" class="m-0">Gestión Operativa</h2>
+                <span id="user-badge" class="badge bg-light text-dark p-2"><i class="bi bi-person-circle me-1"></i></span>
+            </div>
+
+            <div id="ceo-metrics" class="row g-3 d-none">
+                <div class="col-6 col-lg-3"><div class="metric-card green"><div class="metric-label">Ingresos Brutos</div><div id="m-ingresos" class="metric-value">$0.00</div><i class="bi bi-cash metric-icon"></i></div></div>
+                <div class="col-6 col-lg-3"><div class="metric-card blue"><div class="metric-label">Citas</div><div id="m-citas" class="metric-value">0</div><i class="bi bi-calendar-check metric-icon"></i></div></div>
+                <div class="col-6 col-lg-3"><div class="metric-card yellow"><div class="metric-label">Pacientes</div><div id="m-pacientes" class="metric-value">0</div><i class="bi bi-people metric-icon"></i></div></div>
+                <div class="col-6 col-lg-3"><div class="metric-card red"><div class="metric-label">Pendientes</div><div id="m-pendientes" class="metric-value">0</div><i class="bi bi-hourglass-split metric-icon"></i></div></div>
+            </div>
+
+            <div class="filter-bar mt-4">
+                <div class="row g-2">
+                    <div class="col-md-6"><input type="search" id="searchInput" class="form-control" placeholder="Buscar por nombre o ID..."></div>
+                    <div class="col-md-3">
+                        <select id="filterStatus" class="form-select">
+                            <option value="">Todos los estados</option>
+                            <option value="pendiente">Pendiente</option>
+                            <option value="completado">Completado</option>
+                            <option value="cancelado">Cancelado</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3"><button id="filterBtn" class="btn btn-primary w-100"><i class="bi bi-funnel"></i> Filtrar</button></div>
+                </div>
+            </div>
+
+            <div class="data-card mt-3 shadow-sm border-0">
+                <div class="data-card-header d-flex justify-content-between align-items-center p-3">
+                    <h5 class="mb-0">Registros</h5>
+                    <div class="btn-group">
+                        <button id="createUserBtn" class="btn btn-primary btn-sm d-none"><i class="bi bi-person-plus me-1"></i>Nuevo</button>
+                        <button id="exportCsvBtn" class="btn btn-outline-secondary btn-sm">CSV</button>
+                        <button id="exportPdfBtn" class="btn btn-outline-secondary btn-sm">PDF</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead id="t-head" class="table-light"></thead>
+                        <tbody id="t-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div id="notificaciones-container" role="region" aria-label="Notificaciones" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+
+<div class="modal fade" id="modalSubir" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-upload"></i> Subir Resultado</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Paciente: <strong id="modal-paciente">—</strong></p>
+                <div class="mb-3">
+                    <label for="fileInput" class="form-label">Archivo PDF</label>
+                    <input type="file" id="fileInput" accept="application/pdf" class="form-control">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button id="confirmarSubidaBtn" class="btn btn-primary">Subir Archivo</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalPermisos" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-shield-lock"></i> Permisos de Usuario</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Usuario</label>
+                        <input id="perm-username" class="form-control" type="text" disabled>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Nombre</label>
+                        <input id="perm-nombre" class="form-control" type="text" placeholder="Nombre">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Rol</label>
+                        <select id="perm-rol" class="form-select">
+                            <option value="ceo">CEO</option>
+                            <option value="gerente">Gerente</option>
+                            <option value="supervisor">Supervisor</option>
+                            <option value="recepcionista">Recepcionista</option>
+                            <option value="invitado">Invitado</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Estado</label>
+                        <select id="perm-estado" class="form-select">
+                            <option value="activo">Activo</option>
+                            <option value="inactivo">Inactivo</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Contraseña (solo si quieres cambiarla)</label>
+                        <input id="perm-password" class="form-control" type="password" placeholder="Mínimo 6 caracteres">
+                    </div>
+                </div>
+
+                <hr class="my-3">
+
+                <h6 class="mb-2">Pantallas permitidas</h6>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="perm-sections-byrole">
+                    <label class="form-check-label" for="perm-sections-byrole">Usar permisos “por rol”</label>
+                </div>
+                <div class="row g-2" id="perm-sections">
+                    <div class="col-6 col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" value="ops" id="sec-ops"><label class="form-check-label" for="sec-ops">Operación</label></div></div>
+                    <div class="col-6 col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" value="pac" id="sec-pac"><label class="form-check-label" for="sec-pac">Pacientes</label></div></div>
+                    <div class="col-6 col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" value="fin" id="sec-fin"><label class="form-check-label" for="sec-fin">Finanzas</label></div></div>
+                    <div class="col-6 col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" value="usr" id="sec-usr"><label class="form-check-label" for="sec-usr">Usuarios</label></div></div>
+                    <div class="col-6 col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" value="rep" id="sec-rep"><label class="form-check-label" for="sec-rep">Reportes</label></div></div>
+                    <div class="col-6 col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" value="log" id="sec-log"><label class="form-check-label" for="sec-log">Auditoría</label></div></div>
+                    <div class="col-6 col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" value="cfg" id="sec-cfg"><label class="form-check-label" for="sec-cfg">Configuración</label></div></div>
+                </div>
+                <div class="form-text mt-1">Si no marcas nada, se aplicará “Por rol”.</div>
+
+                <hr class="my-3">
+
+                <h6 class="mb-2">Acciones permitidas</h6>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="perm-caps-byrole">
+                    <label class="form-check-label" for="perm-caps-byrole">Usar permisos “por rol”</label>
+                </div>
+                <div class="row g-2" id="perm-caps">
+                    <div class="col-12 col-md-6">
+                        <div class="border rounded-3 p-3">
+                            <div class="fw-bold mb-2">Operación</div>
+                            <div class="form-check"><input class="form-check-input" type="checkbox" id="cap-ops_edit"><label class="form-check-label" for="cap-ops_edit">Editar</label></div>
+                            <div class="form-check"><input class="form-check-input" type="checkbox" id="cap-ops_upload_pdf"><label class="form-check-label" for="cap-ops_upload_pdf">Subir PDF</label></div>
+                            <div class="form-check"><input class="form-check-input" type="checkbox" id="cap-ops_delete"><label class="form-check-label" for="cap-ops_delete">Eliminar</label></div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div class="border rounded-3 p-3">
+                            <div class="fw-bold mb-2">Pacientes</div>
+                            <div class="form-check"><input class="form-check-input" type="checkbox" id="cap-pac_edit"><label class="form-check-label" for="cap-pac_edit">Editar</label></div>
+                            <div class="form-check"><input class="form-check-input" type="checkbox" id="cap-pac_view_historial"><label class="form-check-label" for="cap-pac_view_historial">Ver historial</label></div>
+                            <div class="form-check"><input class="form-check-input" type="checkbox" id="cap-pac_delete"><label class="form-check-label" for="cap-pac_delete">Eliminar</label></div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="border rounded-3 p-3">
+                            <div class="fw-bold mb-2">Administración</div>
+                            <div class="row g-2">
+                                <div class="col-6 col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="cap-fin_view"><label class="form-check-label" for="cap-fin_view">Ver finanzas</label></div></div>
+                                <div class="col-6 col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="cap-usr_manage"><label class="form-check-label" for="cap-usr_manage">Administrar usuarios</label></div></div>
+                                <div class="col-6 col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="cap-rep_view"><label class="form-check-label" for="cap-rep_view">Ver reportes</label></div></div>
+                                <div class="col-6 col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="cap-log_view"><label class="form-check-label" for="cap-log_view">Ver auditoría</label></div></div>
+                                <div class="col-6 col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="cap-cfg_manage"><label class="form-check-label" for="cap-cfg_manage">Editar configuración</label></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-text mt-1">Si no marcas nada, se aplicará “Por rol”.</div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button id="guardarPermisosBtn" class="btn btn-primary">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="JS/main.js"></script>
+</body>
+</html>
